@@ -1,0 +1,55 @@
+<div class="cart-summary">
+  <h3>Cart Summary</h3>
+  
+  <!-- Item Details -->
+  <div class="summary-section" *ngIf="summary.items && summary.items.length > 0">
+    <h4>Item Breakdown</h4>
+    <div class="breakdown-item" *ngFor="let item of summary.items">
+      <div>
+        <strong>{{item.name}}</strong> ({{item.category}})
+      </div>
+      <div>
+        {{formatCurrency(item.price)}} × {{item.quantity}} = {{formatCurrency(item.itemTotal)}}
+      </div>
+      <div *ngIf="item.discountAmount > 0" class="discount">
+        Discount ({{item.discountPercentage}}%): -{{formatCurrency(item.discountAmount)}}
+      </div>
+      <div>
+        <strong>Item subtotal: {{formatCurrency(item.discountedTotal)}}</strong>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Cart Totals -->
+  <div class="summary-section">
+    <h4>Cart Totals</h4>
+    
+    <div class="total-line">
+      Original Subtotal: {{formatCurrency(summary.originalSubtotal)}}
+    </div>
+    
+    <div class="total-line" *ngIf="hasDiscounts()">
+      <span class="discount">Total Discounts: -{{formatCurrency(summary.totalDiscount)}}</span>
+    </div>
+    
+    <div class="total-line">
+      Subtotal (after discounts): {{formatCurrency(summary.discountedSubtotal)}}
+    </div>
+    
+    <div class="total-line">
+      Sales Tax ({{formatPercentage(summary.salesTaxRate)}}): {{formatCurrency(summary.salesTaxAmount)}}
+    </div>
+    
+    <div class="total-line">
+      <strong>Total Cost: {{formatCurrency(summary.totalCost)}}</strong>
+    </div>
+  </div>
+  
+  <!-- Tax Information -->
+  <div class="tax-info">
+    <small class="text-muted">
+      * Sales tax is calculated on the discounted subtotal<br>
+      * Category discounts are applied before tax calculation
+    </small>
+  </div>
+</div>

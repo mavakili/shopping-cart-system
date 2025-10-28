@@ -1,0 +1,28 @@
+<div class="cart-item">
+  <div class="item-info">
+    <span class="item-name">{{item.name}}</span>
+    <span class="item-category">{{item.category}}</span>
+    <span> - {{formatCurrency(item.price)}} each</span>
+  </div>
+  
+  <div class="item-controls">
+    <label for="quantity-{{index}}">Qty:</label>
+    <input 
+      type="number" 
+      id="quantity-{{index}}"
+      class="quantity-input"
+      [value]="item.quantity"
+      (change)="onQuantityChange($event)"
+      min="1"
+      max="99">
+    
+    <span class="item-total">{{formatCurrency(getItemTotal())}}</span>
+    
+    <button 
+      class="remove-btn"
+      (click)="onRemove()"
+      title="Remove item">
+      Remove
+    </button>
+  </div>
+</div>

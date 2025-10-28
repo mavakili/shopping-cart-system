@@ -1,0 +1,111 @@
+<!-- Backend Connection Status -->
+<div class="connection-status" [class.connected]="isBackendConnected" [class.disconnected]="!isBackendConnected">
+  <strong>Backend Status:</strong>
+  <span *ngIf="isBackendConnected" class="text-success">✓ Connected</span>
+  <span *ngIf="!isBackendConnected" class="text-danger">✗ Disconnected</span>
+  <button (click)="checkBackendHealth()">Retry Connection</button>
+</div>
+
+<!-- Add New Item Section -->
+<div>
+  <h3>Add New Item</h3>
+  
+  <form (ngSubmit)="addItemToCart()" #itemForm="ngForm">
+    <div class="form-row">
+      <label for="itemName">Item Name:</label>
+      <input
+        type="text"
+        id="itemName"
+        [(ngModel)]="newItem.name"
+        name="itemName"
+        placeholder="Enter item name"
+        required>
+    </div>
+    
+    <div class="form-row">
+      <label for="itemCategory">Category:</label>
+      <select
+        id="itemCategory"
+        [(ngModel)]="newItem.category"
+        name="itemCategory"
+        required>
+        <option *ngFor="let category of categories" [value]="category.name">
+          {{category.displayName}} ({{category.discountPercentage}}% discount)
+        </option>
+      </select>
+    </div>
+    
+    <div class="form-row">
+      <label for="itemPrice">Price ($):</label>
+      <input 
+        type="number" 
+        id="itemPrice"
+        [(ngModel)]="newItem.price" 
+        name="itemPrice"
+        step="0.01" 
+        min="0.01"
+        max="999999999.99"
+        placeholder="0.00"
+        required
+        #priceInput="ngModel">
+      <div *ngIf="priceInput.invalid && priceInput.touched" class="error-message">
+        <span *ngIf="priceInput.errors?.['required']">Price is required</span>
+        <span *ngIf="priceInput.errors?.['min']">Price must be at least $0.01</span>
+        <span *ngIf="priceInput.errors?.['max']">Price cannot exceed $999,999,999.99</span>
+      </div>
+    </div>
+    
+    <div class="form-row">
+      <label for="itemQuantity">Quantity:</label>
+      <input 
+        type="number" 
+        id="itemQuantity"
+        [(ngModel)]="newItem.quantity" 
+        name="itemQuantity"
+        min="1"
+        required>
+    </div>
+    
+    <button 
+      type="submit" 
+      [disabled]="!itemForm.valid || !isBackendConnected">
+      Add to Cart
+    </button>
+  </form>
+</div>
+
+<!-- Shopping Cart Items -->
+<div *ngIf="cart.items.length > 0">
+  <div class="cart-header">
+    <h3>Shopping Cart ({{cart.items.length}} items)</h3>
+    <button (click)="clearCart()">Clear Cart</button>
+  </div>
+  
+  <div class="cart-items">
+    <app-cart-item
+      *ngFor="let item of cart.items; let i = index"
+      [item]="item"
+      [index]="i"
+      (quantityChange)="onItemQuantityChange($event.index, $event.quantity)"
+      (remove)="onItemRemove($event)">
+    </app-cart-item>
+  </div>
+  
+  <div class="cart-actions">
+    <button (click)="recalculateCart()" [disabled]="!isBackendConnected">
+      Recalculate Total
+    </button>
+  </div>
+</div>
+
+<!-- Empty Cart Message -->
+<div class="text-center" *ngIf="cart.items.length === 0">
+  <h3>Your cart is empty</h3>
+  <p>Add some items above to get started!</p>
+</div>
+
+<!-- Cart Summary -->
+<app-cart-summary 
+  *ngIf="cartSummary && cart.items.length > 0"
+  [summary]="cartSummary">
+</app-cart-summary>
